@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">DataPulse</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Telemetry</string>
+    <string name="nav_settings">Alerts</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_alerts_name">Data Threshold Alerts</string>
+    <string name="notification_channel_alerts_desc">Alerts when daily or cycle Mobile and Wi-Fi thresholds are reached.</string>
+
+    <!-- Permission Onboarding -->
+    <string name="permission_badge">USAGE ACCESS REQUIRED</string>
+    <string name="permission_privacy_pill">100% ON-DEVICE • ZERO CLOUD UPLOAD</string>
+    <string name="permission_title">Enable Network Telemetry</string>
+    <string name="permission_subtitle">DataPulse uses Android NetworkStatsManager to measure per-app Mobile and Wi-Fi traffic in real time. All counters stay strictly on your device.</string>
+    <string name="permission_step_1">Tap Grant Usage Access to open Android system settings.</string>
+    <string name="permission_step_2">Find DataPulse in the list and turn on Allow usage tracking.</string>
+    <string name="permission_step_3">Return to DataPulse — live counters and charts unlock instantly.</string>
+    <string name="permission_cta">Grant Usage Access</string>
+    <string name="permission_recheck">Verify Permission Status</string>
+
+    <!-- Dashboard -->
+    <string name="live_polling_badge">LIVE</string>
+    <string name="paused_polling_badge">SYNCED</string>
+    <string name="sync_now">Sync</string>
+    <string name="mobile_label">Mobile</string>
+    <string name="wifi_label">Wi-Fi</string>
+    <string name="today_label">Today</string>
+    <string name="today_combined_label">Combined Today</string>
+    <string name="cycle_label">Cycle</string>
+    <string name="download_label">Download</string>
+    <string name="upload_label">Upload</string>
+    <string name="chart_title">Traffic Timeline</string>
+    <string name="range_today">Today (Hourly)</string>
+    <string name="range_7d">7 Days</string>
+    <string name="range_30d">30 Days</string>
+    <string name="filter_all">All</string>
+    <string name="filter_mobile">Mobile</string>
+    <string name="filter_wifi">Wi-Fi</string>
+    <string name="apps_header">App Breakdown</string>
+    <string name="search_apps_hint">Search apps or package names…</string>
+    <string name="include_system_apps">OS &amp; System</string>
+    <string name="empty_chart_title">No Traffic Recorded Yet</string>
+    <string name="empty_chart_body">Hardware counters reported 0 B for this window. Browse normally or tap Sync to refresh.</string>
+    <string name="empty_apps_title">No Matching Applications</string>
+    <string name="empty_apps_body">Clear your search filter, switch network tabs, or include OS &amp; System services.</string>
+
+    <!-- App Detail Sheet -->
+    <string name="app_detail_rx">Downloaded</string>
+    <string name="app_detail_tx">Uploaded</string>
+    <string name="app_detail_today_hourly">Today (Hourly)</string>
+    <string name="app_detail_14d_history">14-Day History</string>
+    <string name="close_sheet">Done</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Alerts &amp; Telemetry Engine</string>
+    <string name="settings_subtitle">Manage daily and billing-cycle limits, early warning triggers, and local Room history.</string>
+    <string name="settings_notifications_title">Threshold Push Alerts</string>
+    <string name="settings_notifications_desc">Send a system notification when daily or cycle limits cross your trigger.</string>
+    <string name="settings_enable_notifications_perm">Grant Notification Permission</string>
+    <string name="settings_notifications_perm_granted">Push Notifications Active</string>
+    <string name="settings_live_polling_title">Real-Time Foreground Polling</string>
+    <string name="settings_live_polling_desc">Sample NetworkStatsManager every 3 seconds while DataPulse is open.</string>
+    <string name="settings_daily_mobile">Daily Mobile Threshold</string>
+    <string name="settings_monthly_mobile">Cycle Mobile Threshold</string>
+    <string name="settings_daily_wifi">Daily Wi-Fi Threshold</string>
+    <string name="settings_monthly_wifi">Cycle Wi-Fi Threshold</string>
+    <string name="settings_warning_pct">Early Warning Trigger</string>
+    <string name="settings_cycle_day">Billing Cycle Start Day</string>
+    <string name="settings_bg_sync_title">WorkManager &amp; Local Room DB</string>
+    <string name="settings_bg_sync_desc">Snapshots hourly, daily, and per-app counters to local Room storage every 15 minutes.</string>
+    <string name="settings_run_sync">Sync Now</string>
+    <string name="settings_clear_history">Clear History</string>
+    <string name="settings_clear_confirm_title">Clear Local Telemetry?</string>
+    <string name="settings_clear_confirm_body">This deletes stored hourly, daily, and per-app Room records. Live Android counters can be re-synced anytime.</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm_clear">Clear All</string>
+</resources>

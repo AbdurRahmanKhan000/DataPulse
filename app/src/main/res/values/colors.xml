@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="telemetry_canvas">#FF090D12</color>
-    <color name="telemetry_surface">#FF111822</color>
-    <color name="wifi_cyan">#FF00E5FF</color>
-    <color name="mobile_amber">#FFFFB300</color>
+    <color name="telemetry_canvas">#FF06090D</color>
 </resources>

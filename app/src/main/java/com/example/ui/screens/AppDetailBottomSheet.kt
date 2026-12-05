@@ -49,7 +49,7 @@ import com.example.model.AppUsageSummary
 import com.example.model.DataBucket
 import com.example.model.NetworkFilter
 import com.example.ui.components.AppIconBadge
-import com.example.ui.components.StackedTelemetryBarChart
+import com.example.ui.components.DualSeriesTelemetryChart
 import com.example.ui.theme.MobileAmber
 import com.example.ui.theme.MobileAmberContainer
 import com.example.ui.theme.MonoMetricLarge
@@ -124,7 +124,7 @@ fun AppDetailBottomSheet(
           onClick = onDismiss,
           modifier = Modifier.testTag("close_app_detail_button"),
         ) {
-          Text(stringResource(R.string.close_sheet), color = WifiCyan)
+          Text(stringResource(R.string.action_done), color = WifiCyan)
         }
       }
 
@@ -194,13 +194,14 @@ fun AppDetailBottomSheet(
 
       Spacer(modifier = Modifier.height(12.dp))
 
-      StackedTelemetryBarChart(
+      DualSeriesTelemetryChart(
         buckets = if (showDailyTab) dailyBuckets else hourlyBuckets,
         networkFilter = NetworkFilter.ALL,
         selectedIndex = selectedBarIndex,
         onSelectBucket = { idx ->
           selectedBarIndex = if (selectedBarIndex == idx) null else idx
         },
+        unitSuffix = if (showDailyTab) "/d" else "/hr",
       )
     }
   }

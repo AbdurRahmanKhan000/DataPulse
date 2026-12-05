@@ -2,24 +2,25 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val TelemetryCanvas = Color(0xFF090D12)
-val TelemetrySurface = Color(0xFF111822)
-val TelemetrySurfaceElevated = Color(0xFF182230)
-val TelemetryBorder = Color(0xFF243244)
+val TelemetryCanvas = Color(0xFF06090D)
+val TelemetrySurface = Color(0xFF0E141C)
+val TelemetrySurfaceElevated = Color(0xFF151E2A)
+val TelemetryBorder = Color(0xFF1F2B3B)
+val TelemetryBorderSubtle = Color(0xFF17212E)
 
-val TextPrimary = Color(0xFFEDF2F7)
-val TextSecondary = Color(0xFF8E9BAE)
-val TextMuted = Color(0xFF5D6B7E)
+val TextPrimary = Color(0xFFF2F6FA)
+val TextSecondary = Color(0xFF9BA8BA)
+val TextMuted = Color(0xFF6E7D91)
 
 val WifiCyan = Color(0xFF00E5FF)
-val WifiCyanContainer = Color(0xFF003640)
-val WifiCyanSoft = Color(0xFF4DD0E1)
+val WifiCyanContainer = Color(0xFF072B36)
+val WifiCyanSoft = Color(0xFF5CEEFF)
 
 val MobileAmber = Color(0xFFFFB300)
-val MobileAmberContainer = Color(0xFF3D2B00)
-val MobileAmberSoft = Color(0xFFFFCA28)
+val MobileAmberContainer = Color(0xFF332303)
+val MobileAmberSoft = Color(0xFFFFCA45)
 
-val StatusSafeEmerald = Color(0xFF2EE59D)
-val StatusSafeContainer = Color(0xFF0A3323)
-val StatusCriticalCoral = Color(0xFFFF5252)
-val StatusCriticalContainer = Color(0xFF3F1214)
+val StatusSafeEmerald = Color(0xFF2FE69E)
+val StatusSafeContainer = Color(0xFF0A2E20)
+val StatusCriticalCoral = Color(0xFFFF5C5C)
+val StatusCriticalContainer = Color(0xFF381316)

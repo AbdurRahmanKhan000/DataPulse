@@ -12,6 +12,8 @@ import com.example.model.DataBucket
 import com.example.model.NetworkFilter
 import com.example.model.TimeRange
 import com.example.model.TodayUsageTotals
+import com.example.util.DashboardInsights
+import com.example.util.TelemetryInsightsEngine
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -28,12 +30,14 @@ data class DashboardUiState(
   val hasUsagePermission: Boolean = false,
   val todayTotals: TodayUsageTotals = TodayUsageTotals(),
   val alertSettings: AlertSettings = AlertSettings(),
+  val insights: DashboardInsights = DashboardInsights(),
   val timeRange: TimeRange = TimeRange.TODAY_HOURLY,
   val networkFilter: NetworkFilter = NetworkFilter.ALL,
   val sortOption: AppSortOption = AppSortOption.TOTAL_DESC,
   val searchQuery: String = "",
   val includeSystemApps: Boolean = false,
   val hiddenSystemAppCount: Int = 0,
+  val totalAppsTrafficBytes: Long = 0L,
   val chartBuckets: List<DataBucket> = emptyList(),
   val apps: List<AppUsageSummary> = emptyList(),
   val selectedBucketIndex: Int? = null,
@@ -146,6 +150,19 @@ class DashboardViewModel(
           .sortedWith(comparatorFor(controls.sortOption))
           .toList()
 
+      val totalAppsBytes =
+        appsWithTraffic
+          .filter { controls.includeSystemApps || !it.isSystemOrSpecial }
+          .sumOf { it.totalFor(controls.networkFilter) }
+
+      val insights =
+        TelemetryInsightsEngine.computeDashboardInsights(
+          buckets = base.buckets,
+          filter = controls.networkFilter,
+          todayTotals = base.todayTotals,
+          settings = base.settings,
+        )
+
       val clampedBucketIdx =
         selectedBucketIdx?.takeIf { it in base.buckets.indices }
 
@@ -153,12 +170,14 @@ class DashboardViewModel(
         hasUsagePermission = base.hasPermission,
         todayTotals = base.todayTotals,
         alertSettings = base.settings,
+        insights = insights,
         timeRange = controls.timeRange,
         networkFilter = controls.networkFilter,
         sortOption = controls.sortOption,
         searchQuery = controls.searchQuery,
         includeSystemApps = controls.includeSystemApps,
         hiddenSystemAppCount = hiddenSystemCount,
+        totalAppsTrafficBytes = totalAppsBytes,
         chartBuckets = base.buckets,
         apps = filteredApps,
         selectedBucketIndex = clampedBucketIdx,

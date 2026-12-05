@@ -442,14 +442,9 @@ class UsageRepository(
 
         val settings = settingsDataStore.getCurrentSettings()
         val cycleStartKey = TelemetryTimeHelper.startOfBillingCycleKey(settings.billingCycleDay, nowMs)
-        val cycleMobile =
-          dailyEntities
-            .filter { it.dateKey >= cycleStartKey }
-            .sumOf { it.mobileRxBytes + it.mobileTxBytes }
-        val cycleWifi =
-          dailyEntities
-            .filter { it.dateKey >= cycleStartKey }
-            .sumOf { it.wifiRxBytes + it.wifiTxBytes }
+        val cycleRows = usageDao.getDailySince(cycleStartKey)
+        val cycleMobile = cycleRows.sumOf { it.mobileRxBytes + it.mobileTxBytes }
+        val cycleWifi = cycleRows.sumOf { it.wifiRxBytes + it.wifiTxBytes }
 
         val updatedTotals =
           TodayUsageTotals(
@@ -520,7 +515,20 @@ class UsageRepository(
     val latestSettings = settingsDataStore.getCurrentSettings()
     val currentTotals = _liveTodayTotals.value
     if (currentTotals.lastSyncedAtMs > 0L) {
-      thresholdEvaluator.evaluateAndNotify(currentTotals, latestSettings)
+      val nowMs = System.currentTimeMillis()
+      val todayKey = TelemetryTimeHelper.todayDateKey(nowMs)
+      val cycleStartKey = TelemetryTimeHelper.startOfBillingCycleKey(latestSettings.billingCycleDay, nowMs)
+      val cycleRows = withContext(Dispatchers.IO) { usageDao.getDailySince(cycleStartKey) }
+      val pastCycleRows = cycleRows.filter { it.dateKey < todayKey }
+      val evaluatedTotals =
+        currentTotals.copy(
+          cycleMobileBytes =
+            pastCycleRows.sumOf { it.mobileRxBytes + it.mobileTxBytes } + currentTotals.mobileTotalBytes,
+          cycleWifiBytes =
+            pastCycleRows.sumOf { it.wifiRxBytes + it.wifiTxBytes } + currentTotals.wifiTotalBytes,
+        )
+      _liveTodayTotals.value = evaluatedTotals
+      thresholdEvaluator.evaluateAndNotify(evaluatedTotals, latestSettings, nowMs)
     }
   }
 

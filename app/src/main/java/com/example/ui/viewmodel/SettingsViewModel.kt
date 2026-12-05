@@ -21,6 +21,7 @@ data class SettingsUiState(
   val storedDaysCount: Int = 0,
   val isManualSyncing: Boolean = false,
   val showClearConfirmDialog: Boolean = false,
+  val showGuideSheet: Boolean = false,
   val statusMessage: String? = null,
 )
 
@@ -32,6 +33,7 @@ class SettingsViewModel(
   private val hasNotificationPermFlow = MutableStateFlow(notificationHelper.hasNotificationPermission())
   private val isManualSyncingFlow = MutableStateFlow(false)
   private val showClearDialogFlow = MutableStateFlow(false)
+  private val showGuideSheetFlow = MutableStateFlow(false)
   private val statusMessageFlow = MutableStateFlow<String?>(null)
 
   private val baseFlow =
@@ -43,20 +45,26 @@ class SettingsViewModel(
       Triple(settings, hasNotifPerm, storedDays)
     }
 
-  val uiState: StateFlow<SettingsUiState> =
+  private val modalStateFlow =
     combine(
-      baseFlow,
       isManualSyncingFlow,
       showClearDialogFlow,
+      showGuideSheetFlow,
       statusMessageFlow,
-    ) { (settings, hasNotifPerm, storedDays), syncing, showClear, msg ->
+    ) { syncing, showClear, showGuide, msg ->
+      ModalFlags(syncing, showClear, showGuide, msg)
+    }
+
+  val uiState: StateFlow<SettingsUiState> =
+    combine(baseFlow, modalStateFlow) { (settings, hasNotifPerm, storedDays), flags ->
       SettingsUiState(
         settings = settings,
         hasNotificationPermission = hasNotifPerm,
         storedDaysCount = storedDays,
-        isManualSyncing = syncing,
-        showClearConfirmDialog = showClear,
-        statusMessage = msg,
+        isManualSyncing = flags.isSyncing,
+        showClearConfirmDialog = flags.showClear,
+        showGuideSheet = flags.showGuide,
+        statusMessage = flags.statusMessage,
       )
     }.stateIn(
       scope = viewModelScope,
@@ -118,6 +126,14 @@ class SettingsViewModel(
     }
   }
 
+  fun openGuideSheet() {
+    showGuideSheetFlow.value = true
+  }
+
+  fun closeGuideSheet() {
+    showGuideSheetFlow.value = false
+  }
+
   fun runSnapshotSync(context: Context) {
     viewModelScope.launch {
       isManualSyncingFlow.value = true
@@ -125,7 +141,7 @@ class SettingsViewModel(
         DataSyncWorker.triggerImmediateSync(context)
         val ok = repository.syncAndPersistSnapshot(forceBackfill = false)
         statusMessageFlow.value =
-          if (ok) "Snapshot synced to Room storage." else "Grant Usage Access to sync telemetry."
+          if (ok) "Snapshot saved to local storage." else "Turn on Usage Access first to save a snapshot."
       } finally {
         isManualSyncingFlow.value = false
       }
@@ -144,13 +160,20 @@ class SettingsViewModel(
     viewModelScope.launch {
       showClearDialogFlow.value = false
       repository.clearHistory()
-      statusMessageFlow.value = "Local telemetry history cleared."
+      statusMessageFlow.value = "Saved usage history cleared."
     }
   }
 
   fun clearStatusMessage() {
     statusMessageFlow.value = null
   }
+
+  private data class ModalFlags(
+    val isSyncing: Boolean,
+    val showClear: Boolean,
+    val showGuide: Boolean,
+    val statusMessage: String?,
+  )
 
   class Factory(
     private val repository: UsageRepository,

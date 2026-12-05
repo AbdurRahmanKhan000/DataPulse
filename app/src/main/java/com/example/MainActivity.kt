@@ -297,6 +297,8 @@ fun DataPulseAppRoot(container: AppContainer) {
               onDismissClearHistory = settingsViewModel::dismissClearHistory,
               onConfirmClearHistory = settingsViewModel::confirmClearHistory,
               onClearStatusMessage = settingsViewModel::clearStatusMessage,
+              onOpenGuideSheet = settingsViewModel::openGuideSheet,
+              onDismissGuideSheet = settingsViewModel::closeGuideSheet,
             )
           }
         }

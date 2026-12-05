@@ -4,8 +4,10 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +25,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Speed
@@ -40,10 +44,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -90,6 +96,8 @@ fun SettingsScreen(
   onDismissClearHistory: () -> Unit,
   onConfirmClearHistory: () -> Unit,
   onClearStatusMessage: () -> Unit,
+  onOpenGuideSheet: () -> Unit,
+  onDismissGuideSheet: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val notificationPermLauncher =
@@ -112,18 +120,52 @@ fun SettingsScreen(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     item {
-      Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-        Text(
-          text = stringResource(R.string.settings_title),
-          style = MaterialTheme.typography.headlineMedium,
-          color = TextPrimary,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-          text = stringResource(R.string.settings_subtitle),
-          style = MaterialTheme.typography.bodyMedium,
-          color = TextSecondary,
-        )
+      Row(
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+          Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = TextPrimary,
+          )
+          Spacer(modifier = Modifier.height(4.dp))
+          Text(
+            text = stringResource(R.string.settings_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary,
+          )
+        }
+
+        Surface(
+          onClick = onOpenGuideSheet,
+          shape = RoundedCornerShape(12.dp),
+          color = WifiCyanContainer,
+          border = BorderStroke(1.dp, WifiCyan.copy(alpha = 0.45f)),
+          modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .testTag("open_threshold_guide_button"),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.MenuBook,
+              contentDescription = null,
+              tint = WifiCyan,
+              modifier = Modifier.size(17.dp),
+            )
+            Text(
+              text = stringResource(R.string.guide_button_label),
+              style = MaterialTheme.typography.labelLarge,
+              color = WifiCyan,
+            )
+          }
+        }
       }
     }
 
@@ -286,6 +328,38 @@ fun SettingsScreen(
 
     item {
       SettingsCard(modifier = Modifier.widthIn(max = 640.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(
+            text = stringResource(R.string.settings_thresholds_section),
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary,
+          )
+          Row(
+            modifier = Modifier
+              .clip(RoundedCornerShape(10.dp))
+              .clickable(onClick = onOpenGuideSheet)
+              .minimumInteractiveComponentSize()
+              .padding(vertical = 4.dp)
+              .testTag("inline_threshold_guide_button"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+              contentDescription = null,
+              tint = WifiCyan,
+              modifier = Modifier.size(15.dp),
+            )
+            Text(
+              text = stringResource(R.string.guide_inline_link),
+              style = MaterialTheme.typography.labelMedium,
+              color = WifiCyan,
+            )
+          }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         ThresholdSliderItem(
           title = stringResource(R.string.settings_daily_mobile),
           valueLabel = if (settings.dailyMobileLimitMb >= 1024L) {
@@ -513,6 +587,10 @@ fun SettingsScreen(
         }
       },
     )
+  }
+
+  if (uiState.showGuideSheet) {
+    ThresholdGuideBottomSheet(onDismiss = onDismissGuideSheet)
   }
 }
 

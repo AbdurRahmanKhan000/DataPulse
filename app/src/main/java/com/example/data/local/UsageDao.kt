@@ -16,6 +16,9 @@ interface UsageDao {
   @Query("SELECT * FROM daily_device_usage WHERE dateKey >= :startDateKey ORDER BY dateKey ASC")
   fun observeDailySince(startDateKey: String): Flow<List<DailyDeviceUsageEntity>>
 
+  @Query("SELECT * FROM daily_device_usage WHERE dateKey >= :startDateKey ORDER BY dateKey ASC")
+  suspend fun getDailySince(startDateKey: String): List<DailyDeviceUsageEntity>
+
   @Query("SELECT * FROM app_usage_records WHERE dateKey = :dateKey")
   fun observeAppsForDate(dateKey: String): Flow<List<AppUsageRecordEntity>>
 

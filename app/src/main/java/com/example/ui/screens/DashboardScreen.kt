@@ -49,13 +49,13 @@ import com.example.model.AppUsageSummary
 import com.example.model.NetworkFilter
 import com.example.model.TimeRange
 import com.example.ui.components.AppConsumptionRow
+import com.example.ui.components.CycleOutlookCard
+import com.example.ui.components.DualSeriesTelemetryChart
 import com.example.ui.components.HeroNetworkCard
-import com.example.ui.components.StackedTelemetryBarChart
 import com.example.ui.components.TelemetryTopHeader
 import com.example.ui.theme.MobileAmber
 import com.example.ui.theme.MobileAmberContainer
 import com.example.ui.theme.MonoMetricMedium
-import com.example.ui.theme.MonoMetricSmall
 import com.example.ui.theme.TelemetryBorder
 import com.example.ui.theme.TelemetryCanvas
 import com.example.ui.theme.TelemetrySurface
@@ -113,13 +113,19 @@ fun DashboardScreen(
               onSyncNow = onSyncNow,
             )
           }
-          item {
-            CombinedSummaryStrip(uiState = uiState)
-          }
+          item { CombinedSummaryStrip(uiState = uiState) }
           item {
             HeroCardsRow(
               uiState = uiState,
               onNetworkFilterChange = onNetworkFilterChange,
+            )
+          }
+          item {
+            CycleOutlookCard(
+              cycleMobileBytes = uiState.todayTotals.cycleMobileBytes,
+              cycleWifiBytes = uiState.todayTotals.cycleWifiBytes,
+              settings = uiState.alertSettings,
+              outlook = uiState.insights.cycleOutlook,
             )
           }
           item {
@@ -157,6 +163,7 @@ fun DashboardScreen(
                 rank = index + 1,
                 app = app,
                 maxAppBytes = maxAppBytes,
+                totalAppsTrafficBytes = uiState.totalAppsTrafficBytes,
                 networkFilter = uiState.networkFilter,
                 packageResolver = packageResolver,
                 onClick = { onAppClick(app) },
@@ -181,14 +188,21 @@ fun DashboardScreen(
           )
         }
 
-        item {
-          CombinedSummaryStrip(uiState = uiState)
-        }
+        item { CombinedSummaryStrip(uiState = uiState) }
 
         item {
           HeroCardsRow(
             uiState = uiState,
             onNetworkFilterChange = onNetworkFilterChange,
+          )
+        }
+
+        item {
+          CycleOutlookCard(
+            cycleMobileBytes = uiState.todayTotals.cycleMobileBytes,
+            cycleWifiBytes = uiState.todayTotals.cycleWifiBytes,
+            settings = uiState.alertSettings,
+            outlook = uiState.insights.cycleOutlook,
           )
         }
 
@@ -222,6 +236,7 @@ fun DashboardScreen(
               rank = index + 1,
               app = app,
               maxAppBytes = maxAppBytes,
+              totalAppsTrafficBytes = uiState.totalAppsTrafficBytes,
               networkFilter = uiState.networkFilter,
               packageResolver = packageResolver,
               onClick = { onAppClick(app) },
@@ -270,7 +285,7 @@ private fun CombinedSummaryStrip(uiState: DashboardUiState) {
       )
       Text(
         text = stringResource(R.string.today_combined_label),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.titleSmall,
         color = TextSecondary,
       )
     }
@@ -297,9 +312,7 @@ private fun HeroCardsRow(
       todayTotalBytes = uiState.todayTotals.wifiTotalBytes,
       todayRxBytes = uiState.todayTotals.wifiRxBytes,
       todayTxBytes = uiState.todayTotals.wifiTxBytes,
-      dailyLimitBytes = uiState.alertSettings.dailyWifiLimitBytes,
-      cycleTotalBytes = uiState.todayTotals.cycleWifiBytes,
-      cycleLimitBytes = uiState.alertSettings.monthlyWifiLimitBytes,
+      headroom = uiState.insights.wifiHeadroom,
       warningPercent = uiState.alertSettings.warningThresholdPercent,
       accentColor = WifiCyan,
       containerColor = WifiCyanContainer,
@@ -319,9 +332,7 @@ private fun HeroCardsRow(
       todayTotalBytes = uiState.todayTotals.mobileTotalBytes,
       todayRxBytes = uiState.todayTotals.mobileRxBytes,
       todayTxBytes = uiState.todayTotals.mobileTxBytes,
-      dailyLimitBytes = uiState.alertSettings.dailyMobileLimitBytes,
-      cycleTotalBytes = uiState.todayTotals.cycleMobileBytes,
-      cycleLimitBytes = uiState.alertSettings.monthlyMobileLimitBytes,
+      headroom = uiState.insights.mobileHeadroom,
       warningPercent = uiState.alertSettings.warningThresholdPercent,
       accentColor = MobileAmber,
       containerColor = MobileAmberContainer,
@@ -353,7 +364,7 @@ private fun ChartTelemetryCard(
       }
     } else null
 
-  val windowTotalBytes = uiState.chartBuckets.sumOf { it.totalFor(uiState.networkFilter) }
+  val unitSuffix = if (uiState.timeRange == TimeRange.TODAY_HOURLY) "/hr" else "/d"
 
   Column(
     modifier = Modifier
@@ -368,18 +379,11 @@ private fun ChartTelemetryCard(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Column {
-        Text(
-          text = stringResource(R.string.chart_title),
-          style = MaterialTheme.typography.titleMedium,
-          color = TextPrimary,
-        )
-        Text(
-          text = "Window Total: ${TelemetryFormatters.formatBytes(windowTotalBytes)}",
-          style = MonoMetricSmall,
-          color = TextSecondary,
-        )
-      }
+      Text(
+        text = stringResource(R.string.chart_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = TextPrimary,
+      )
 
       Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         NetworkFilterChip(
@@ -433,11 +437,12 @@ private fun ChartTelemetryCard(
 
     Spacer(modifier = Modifier.height(14.dp))
 
-    StackedTelemetryBarChart(
+    DualSeriesTelemetryChart(
       buckets = uiState.chartBuckets,
       networkFilter = uiState.networkFilter,
       selectedIndex = uiState.selectedBucketIndex,
       onSelectBucket = onSelectBucket,
+      unitSuffix = unitSuffix,
       thresholdBytes = thresholdForChart,
     )
   }

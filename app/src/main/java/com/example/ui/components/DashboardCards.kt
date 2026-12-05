@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,12 +25,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.SignalWifiOff
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.system.PackageResolver
 import com.example.model.ActiveNetworkType
+import com.example.model.AlertSettings
 import com.example.model.AppUsageSummary
 import com.example.model.NetworkFilter
 import com.example.model.ThresholdSeverity
@@ -62,9 +66,10 @@ import com.example.ui.theme.MonoMetricMedium
 import com.example.ui.theme.MonoMetricSmall
 import com.example.ui.theme.StatusCriticalCoral
 import com.example.ui.theme.StatusCriticalContainer
-import com.example.ui.theme.StatusSafeEmerald
 import com.example.ui.theme.StatusSafeContainer
+import com.example.ui.theme.StatusSafeEmerald
 import com.example.ui.theme.TelemetryBorder
+import com.example.ui.theme.TelemetryBorderSubtle
 import com.example.ui.theme.TelemetrySurface
 import com.example.ui.theme.TelemetrySurfaceElevated
 import com.example.ui.theme.TextMuted
@@ -72,7 +77,9 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.WifiCyan
 import com.example.ui.theme.WifiCyanContainer
+import com.example.util.CycleOutlook
 import com.example.util.TelemetryFormatters
+import com.example.util.ThresholdHeadroom
 
 @Composable
 fun TelemetryTopHeader(
@@ -105,12 +112,12 @@ fun TelemetryTopHeader(
     ) {
       Box(
         modifier = Modifier
-          .size(40.dp)
-          .clip(RoundedCornerShape(12.dp))
+          .size(42.dp)
+          .clip(RoundedCornerShape(13.dp))
           .background(
             Brush.linearGradient(listOf(WifiCyanContainer, TelemetrySurfaceElevated))
           )
-          .border(1.dp, WifiCyan.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
+          .border(1.dp, WifiCyan.copy(alpha = 0.4f), RoundedCornerShape(13.dp)),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
@@ -165,8 +172,8 @@ fun TelemetryTopHeader(
         }
 
         Text(
-          text = "Synced ${TelemetryFormatters.formatTimeAgo(lastSyncedAtMs)} • ${TelemetryFormatters.formatClockTime(lastSyncedAtMs)}",
-          style = MonoMetricSmall,
+          text = "Updated ${TelemetryFormatters.formatTimeAgo(lastSyncedAtMs)}",
+          style = MaterialTheme.typography.bodySmall,
           color = TextMuted,
         )
       }
@@ -183,7 +190,7 @@ fun TelemetryTopHeader(
         enabled = !isSyncing,
         shape = RoundedCornerShape(12.dp),
         color = TelemetrySurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, TelemetryBorder),
+        border = BorderStroke(1.dp, TelemetryBorder),
         modifier = Modifier
           .minimumInteractiveComponentSize()
           .testTag("sync_now_button"),
@@ -222,19 +229,19 @@ fun TelemetryTopHeader(
 private fun ActiveNetworkBadge(activeNetwork: ActiveNetworkType) {
   val (label, color, bg, icon) =
     when (activeNetwork) {
-      ActiveNetworkType.WIFI -> Quad("WI-FI", WifiCyan, WifiCyanContainer, Icons.Rounded.Wifi)
-      ActiveNetworkType.MOBILE -> Quad("CELL", MobileAmber, MobileAmberContainer, Icons.Rounded.CellTower)
-      ActiveNetworkType.OFFLINE -> Quad("OFF", TextSecondary, TelemetrySurfaceElevated, Icons.Rounded.SignalWifiOff)
+      ActiveNetworkType.WIFI -> Quad("Wi-Fi", WifiCyan, WifiCyanContainer, Icons.Rounded.Wifi)
+      ActiveNetworkType.MOBILE -> Quad("Mobile", MobileAmber, MobileAmberContainer, Icons.Rounded.CellTower)
+      ActiveNetworkType.OFFLINE -> Quad("Offline", TextSecondary, TelemetrySurfaceElevated, Icons.Rounded.SignalWifiOff)
     }
 
   Row(
     modifier = Modifier
       .clip(RoundedCornerShape(12.dp))
       .background(bg.copy(alpha = 0.65f))
-      .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+      .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
       .padding(horizontal = 9.dp, vertical = 9.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(5.dp),
   ) {
     Icon(
       imageVector = icon,
@@ -244,7 +251,7 @@ private fun ActiveNetworkBadge(activeNetwork: ActiveNetworkType) {
     )
     Text(
       text = label,
-      style = MonoMetricSmall,
+      style = MaterialTheme.typography.labelMedium,
       color = color,
     )
   }
@@ -257,9 +264,7 @@ fun HeroNetworkCard(
   todayTotalBytes: Long,
   todayRxBytes: Long,
   todayTxBytes: Long,
-  dailyLimitBytes: Long,
-  cycleTotalBytes: Long,
-  cycleLimitBytes: Long,
+  headroom: ThresholdHeadroom,
   warningPercent: Int,
   accentColor: Color,
   containerColor: Color,
@@ -269,7 +274,7 @@ fun HeroNetworkCard(
   modifier: Modifier = Modifier,
 ) {
   val dailyRatio =
-    if (dailyLimitBytes > 0L) (todayTotalBytes.toFloat() / dailyLimitBytes.toFloat()).coerceIn(0f, 1f)
+    if (headroom.limitBytes > 0L) (todayTotalBytes.toFloat() / headroom.limitBytes.toFloat()).coerceIn(0f, 1f)
     else 0f
   val animatedRatio by animateFloatAsState(
     targetValue = dailyRatio,
@@ -277,16 +282,12 @@ fun HeroNetworkCard(
     label = "dailyProgress",
   )
 
-  val pctUsed =
-    if (dailyLimitBytes > 0L) ((todayTotalBytes * 100L) / dailyLimitBytes).toInt().coerceAtLeast(0)
-    else 0
-
-  val severity = ThresholdEvaluator.computeSeverity(todayTotalBytes, dailyLimitBytes, warningPercent)
+  val severity = ThresholdEvaluator.computeSeverity(todayTotalBytes, headroom.limitBytes, warningPercent)
   val (barColor, pillBg, pillText) =
     when (severity) {
       ThresholdSeverity.EXCEEDED -> Triple(StatusCriticalCoral, StatusCriticalContainer, StatusCriticalCoral)
       ThresholdSeverity.WARNING -> Triple(MobileAmber, MobileAmberContainer, MobileAmber)
-      ThresholdSeverity.NONE -> Triple(accentColor, containerColor.copy(alpha = 0.65f), accentColor)
+      ThresholdSeverity.NONE -> Triple(accentColor, containerColor.copy(alpha = 0.7f), accentColor)
     }
 
   val borderColor = if (isSelected) accentColor else TelemetryBorder
@@ -296,7 +297,7 @@ fun HeroNetworkCard(
       .clip(RoundedCornerShape(18.dp))
       .background(
         Brush.verticalGradient(
-          colors = listOf(containerColor.copy(alpha = 0.24f), TelemetrySurface),
+          colors = listOf(containerColor.copy(alpha = 0.22f), TelemetrySurface),
         )
       )
       .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(18.dp))
@@ -328,8 +329,8 @@ fun HeroNetworkCard(
           )
         }
         Text(
-          text = title.uppercase(),
-          style = MaterialTheme.typography.labelMedium,
+          text = title,
+          style = MaterialTheme.typography.titleSmall,
           color = accentColor,
         )
       }
@@ -341,7 +342,7 @@ fun HeroNetworkCard(
           .padding(horizontal = 7.dp, vertical = 3.dp),
       ) {
         Text(
-          text = "$pctUsed%",
+          text = "${headroom.percentUsed}%",
           style = MonoMetricSmall,
           color = pillText,
         )
@@ -411,25 +412,170 @@ fun HeroNetworkCard(
       )
     }
 
-    Spacer(modifier = Modifier.height(7.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 
+    val headroomText =
+      if (headroom.isOverLimit) {
+        "Over limit by ${TelemetryFormatters.formatBytesCompact(headroom.overLimitBytes)}"
+      } else {
+        "${TelemetryFormatters.formatBytesCompact(headroom.remainingBytes)} left today"
+      }
+
+    Text(
+      text = headroomText,
+      style = MaterialTheme.typography.bodySmall,
+      color = if (headroom.isOverLimit) StatusCriticalCoral else TextSecondary,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      text = "Daily limit: ${TelemetryFormatters.formatBytesCompact(headroom.limitBytes)}",
+      style = MonoMetricSmall,
+      color = TextMuted,
+      maxLines = 1,
+    )
+  }
+}
+
+@Composable
+fun CycleOutlookCard(
+  cycleMobileBytes: Long,
+  cycleWifiBytes: Long,
+  settings: AlertSettings,
+  outlook: CycleOutlook,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(18.dp))
+      .background(TelemetrySurface)
+      .border(1.dp, TelemetryBorder, RoundedCornerShape(18.dp))
+      .padding(16.dp)
+      .testTag("cycle_outlook_card"),
+  ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = "Cap ${TelemetryFormatters.formatBytesCompact(dailyLimitBytes)}",
-        style = MonoMetricSmall,
-        color = if (severity == ThresholdSeverity.EXCEEDED) StatusCriticalCoral else TextMuted,
-      )
-      Text(
-        text = "${stringResource(R.string.cycle_label)} ${TelemetryFormatters.formatBytesCompact(cycleTotalBytes)}/${TelemetryFormatters.formatBytesCompact(cycleLimitBytes)}",
-        style = MonoMetricSmall,
-        color = TextMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.CalendarMonth,
+          contentDescription = null,
+          tint = WifiCyan,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.outlook_title),
+          style = MaterialTheme.typography.titleMedium,
+          color = TextPrimary,
+        )
+      }
+
+      Box(
+        modifier = Modifier
+          .clip(RoundedCornerShape(8.dp))
+          .background(TelemetrySurfaceElevated)
+          .border(1.dp, TelemetryBorder, RoundedCornerShape(8.dp))
+          .padding(horizontal = 8.dp, vertical = 4.dp),
+      ) {
+        Text(
+          text = "Day ${outlook.elapsedDays} of ${outlook.totalDaysInCycle} • ${outlook.daysRemaining}d left",
+          style = MonoMetricSmall,
+          color = TextSecondary,
+        )
+      }
     }
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    CycleNetworkOutlookRow(
+      label = stringResource(R.string.mobile_label),
+      usedBytes = cycleMobileBytes,
+      limitBytes = settings.monthlyMobileLimitBytes,
+      dailyAverageBytes = outlook.dailyMobileAverageBytes,
+      projectedBytes = outlook.projectedMobileBytes,
+      isOverPace = outlook.isMobileOverPace,
+      accentColor = MobileAmber,
+    )
+
+    HorizontalDivider(
+      modifier = Modifier.padding(vertical = 10.dp),
+      color = TelemetryBorderSubtle,
+    )
+
+    CycleNetworkOutlookRow(
+      label = stringResource(R.string.wifi_label),
+      usedBytes = cycleWifiBytes,
+      limitBytes = settings.monthlyWifiLimitBytes,
+      dailyAverageBytes = outlook.dailyWifiAverageBytes,
+      projectedBytes = outlook.projectedWifiBytes,
+      isOverPace = outlook.isWifiOverPace,
+      accentColor = WifiCyan,
+    )
+  }
+}
+
+@Composable
+private fun CycleNetworkOutlookRow(
+  label: String,
+  usedBytes: Long,
+  limitBytes: Long,
+  dailyAverageBytes: Long,
+  projectedBytes: Long,
+  isOverPace: Boolean,
+  accentColor: Color,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Box(
+          modifier = Modifier
+            .size(7.dp)
+            .clip(CircleShape)
+            .background(accentColor),
+        )
+        Text(
+          text = "$label: ${TelemetryFormatters.formatBytes(usedBytes)} of ${TelemetryFormatters.formatBytesCompact(limitBytes)}",
+          style = MaterialTheme.typography.titleSmall,
+          color = TextPrimary,
+        )
+      }
+
+      Box(
+        modifier = Modifier
+          .clip(RoundedCornerShape(8.dp))
+          .background(if (isOverPace) MobileAmberContainer else StatusSafeContainer)
+          .padding(horizontal = 8.dp, vertical = 3.dp),
+      ) {
+        Text(
+          text = if (isOverPace) {
+            stringResource(R.string.outlook_over_pace)
+          } else {
+            stringResource(R.string.outlook_on_track)
+          },
+          style = MaterialTheme.typography.labelMedium,
+          color = if (isOverPace) MobileAmber else StatusSafeEmerald,
+        )
+      }
+    }
+
+    Text(
+      text = "Daily avg ${TelemetryFormatters.formatBytes(dailyAverageBytes)}/day • Projected ~${TelemetryFormatters.formatBytes(projectedBytes)} this cycle",
+      style = MaterialTheme.typography.bodySmall,
+      color = TextSecondary,
+    )
   }
 }
 
@@ -438,6 +584,7 @@ fun AppConsumptionRow(
   rank: Int,
   app: AppUsageSummary,
   maxAppBytes: Long,
+  totalAppsTrafficBytes: Long,
   networkFilter: NetworkFilter,
   packageResolver: PackageResolver,
   onClick: () -> Unit,
@@ -447,6 +594,9 @@ fun AppConsumptionRow(
   val barRatio =
     if (maxAppBytes > 0L) (shownTotal.toFloat() / maxAppBytes.toFloat()).coerceIn(0.03f, 1f)
     else 0f
+  val sharePct =
+    if (totalAppsTrafficBytes > 0L) ((shownTotal * 100L) / totalAppsTrafficBytes).toInt().coerceIn(0, 100)
+    else 0
 
   Row(
     modifier = modifier
@@ -503,14 +653,21 @@ fun AppConsumptionRow(
             overflow = TextOverflow.Ellipsis,
           )
         }
-        Text(
-          text = TelemetryFormatters.formatBytes(shownTotal),
-          style = MonoMetricMedium,
-          color = TextPrimary,
-        )
+        Column(horizontalAlignment = Alignment.End) {
+          Text(
+            text = TelemetryFormatters.formatBytes(shownTotal),
+            style = MonoMetricMedium,
+            color = TextPrimary,
+          )
+          Text(
+            text = "$sharePct% share",
+            style = MonoMetricSmall,
+            color = TextMuted,
+          )
+        }
       }
 
-      Spacer(modifier = Modifier.height(7.dp))
+      Spacer(modifier = Modifier.height(6.dp))
 
       val wifiPortion =
         if (shownTotal > 0L && networkFilter != NetworkFilter.MOBILE) {
@@ -562,7 +719,7 @@ fun AppConsumptionRow(
           }
           if (networkFilter != NetworkFilter.WIFI) {
             Text(
-              text = "Cell ${TelemetryFormatters.formatBytesCompact(app.mobileTotalBytes)}",
+              text = "Mobile ${TelemetryFormatters.formatBytesCompact(app.mobileTotalBytes)}",
               style = MonoMetricSmall,
               color = MobileAmber.copy(alpha = 0.9f),
             )
@@ -576,20 +733,20 @@ fun AppConsumptionRow(
           Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
               imageVector = Icons.Rounded.ArrowDownward,
-              contentDescription = null,
-              tint = TextMuted,
+              contentDescription = stringResource(R.string.download_label),
+              tint = TextSecondary,
               modifier = Modifier.size(11.dp),
             )
             Text(
               text = TelemetryFormatters.formatBytesCompact(app.totalRxBytes),
               style = MonoMetricSmall,
-              color = TextMuted,
+              color = TextSecondary,
             )
           }
           Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
               imageVector = Icons.Rounded.ArrowUpward,
-              contentDescription = null,
+              contentDescription = stringResource(R.string.upload_label),
               tint = TextMuted,
               modifier = Modifier.size(11.dp),
             )
